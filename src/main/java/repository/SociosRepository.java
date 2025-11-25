@@ -1,5 +1,6 @@
 package repository;
 
+import java.sql.Statement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import db.Conexion;
-import model.Libros;
+
 import model.Socios;
 
 public class SociosRepository {
@@ -32,35 +33,40 @@ public class SociosRepository {
 
     // toodos los socios
 
-    public static void listarSocios() {
+    public static List<Socios> listarSocios() {
 
-        String sql = "SELECT * FROM socios";
+        String sql = "SELECT * FROM SOCIOS";
+
+        List<Socios> socios = new ArrayList<>();
 
         try (Connection connection = Conexion.getConnection()) {
-            PreparedStatement ps = connection.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
 
-            System.out.println("LISTA DE SOCIOS");
+            Statement statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
 
-            while (rs.next()) {
-                System.out.println("---------------------------");
-                System.out.println("ID: " + rs.getInt("id"));
-                System.out.println("Nombre: " + rs.getString("nombre"));
-                System.out.println("Apellido: " + rs.getString("apellido"));
-                System.out.println("DNI: " + rs.getInt("dni"));
-                System.out.println("Teléfono: " + rs.getInt("telefono"));
+            while (resultSet.next()) {
+                socios.add(new Socios(
+                        resultSet.getInt("ID"),
+                        resultSet.getString("NOMBRE"),
+                        resultSet.getString("Apellido"),
+                        resultSet.getInt("DNI"),
+                        resultSet.getInt("Telefono")
+
+                ));
             }
 
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+        return socios;
     }
 
     // Buscar por dni
 
     public Socios buscarPorDNI(int dni) {
 
-        String sql = "SELECT * FROM libros WHERE isbn = ?";
+        String sql = "SELECT * FROM socios WHERE dni = ?";
 
         try (Connection connection = Conexion.getConnection()) {
             PreparedStatement ps = connection.prepareStatement(sql);
@@ -69,22 +75,71 @@ public class SociosRepository {
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                Socios socios = new Socios(dni, sql, sql, dni, dni);
-                socios.setDni(rs.getInt("isbn"));
-                socios.setApellido(sql);
-                
-
-
-                return socios;
+                Socios socio = new Socios(dni, sql, sql, dni, dni);
+                socio.setId(rs.getInt("id"));
+                socio.setNombre(rs.getString("nombre"));
+                socio.setApellido(rs.getString("apellido"));
+                socio.setDni(rs.getInt("dni"));
+                socio.setTelefono(rs.getInt("telefono"));
+                return socio;
             }
 
         } catch (Exception e) {
             e.printStackTrace();
         }
 
-        return null; // si no existe
+        return null;
     }
 
-    
+    // actualizar
+
+    public static void actualizarSocio(Socios socio) {
+
+        String sql = "UPDATE socios SET nombre = ?, apellido = ?, dni = ?, telefono = ? WHERE id = ?";
+
+        try (Connection connection = Conexion.getConnection()) {
+            PreparedStatement ps = connection.prepareStatement(sql);
+
+            ps.setString(1, socio.getNombre());
+            ps.setString(2, socio.getApellido());
+            ps.setInt(3, socio.getDni());
+            ps.setInt(4, socio.getTelefono());
+            ps.setInt(5, socio.getId());
+
+            int filas = ps.executeUpdate();
+
+            if (filas > 0) {
+                System.out.println("Socio actualizado correctamente.");
+            } else {
+                System.out.println("No se encontró un socio con ese ID.");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // elimina
+
+    public static void eliminarSocio(int id) {
+
+        String sql = "DELETE FROM socios WHERE id = ?";
+
+        try (Connection connection = Conexion.getConnection()) {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ps.setInt(1, id);
+
+            int filas = ps.executeUpdate();
+
+            if (filas > 0) {
+                System.out.println("Socio eliminado correctamente.");
+            } else {
+                System.out.println("No existe un socio con ese ID.");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
 }

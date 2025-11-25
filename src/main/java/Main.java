@@ -11,8 +11,6 @@ import repository.LibroRepository;
 
 import repository.PrestamoRepository;
 import repository.SociosRepository;
-import repository.PrestamoRepository;
-import repository.PrestamoRepository;
 
 public class Main {
     public static void main(String[] args) {
@@ -22,6 +20,8 @@ public class Main {
         LibroRepository libroRepository = new LibroRepository();
         LibroRepository repo = new LibroRepository();
         PrestamoRepository repoprestamo = new PrestamoRepository();
+        SociosRepository sociosRepository = new SociosRepository();
+        PrestamoRepository prestamoRepository = new PrestamoRepository();
 
         int opcionM;
 
@@ -308,73 +308,78 @@ public class Main {
 
                                 SociosRepository.InsertarSocios(socios);
                                 break;
-                                case 2:
-                                System.out.print("DNI: ");
-                                dni = scanner.nextLine();
-                                Socio socio = reposocio.buscarPorDni(dni);
-                                switch (socio != null ? 1 : 0) {
-                                    case 1:
-                                        System.out.println(socio);
-                                        break;
-                                    case 0:
-                                        System.out.println("No encontrado.");
-                                        break;
+
+                            case 2:
+
+                                System.out.print("Ingrese el DNI del Socio: ");
+                                int ID = scanner.nextInt();
+
+                                Socios socios3 = sociosRepository.buscarPorDNI(ID);
+
+                                if (socios3 != null) {
+                                    System.out.println("\nSOCIO ENCONTRADO");
+                                    System.out.println("ID: " + socios3.getId());
+                                    System.out.println("Nombre: " + socios3.getNombre());
+                                    System.out.println("Apellido: " + socios3.getApellido());
+                                    System.out.println("DNI: " + socios3.getDni());
+                                    System.out.println("Teléfono: " + socios3.getTelefono());
+                                } else {
+                                    System.out.println("No existe un socio con ese DNI.");
                                 }
+
                                 break;
 
                             case 3:
-                                List<Socio> lista = reposocio.listarSocios();
-                                for (Socio list : lista)
-                                    System.out.println(list);
-                                break;
 
+                                scanner.nextLine();
+                                System.out.println("Socios");
+
+                                for (Socios socios1 : sociosRepository.listarSocios()) {
+
+                                    System.out.println("id " + socios1.getId());
+                                    System.out.println("Nombre " + socios1.getNombre());
+                                    System.out.println("Apellido " + socios1.getApellido());
+                                    System.out.println("DNI " + socios1.getDni());
+                                    System.out.println("Telefono " + socios1.getTelefono());
+
+                                }
+
+                                break;
                             case 4:
-                                System.out.print("ID del socio: ");
+
+                                System.out.print("Ingrese ID del socio a actualizar: ");
                                 int id = scanner.nextInt();
                                 scanner.nextLine();
-                                Socio modificado = null;
-                                for (Socio socio2 : reposocio.listarSocios())
-                                    if (socio2.getId() == id)
-                                        modificado = socio2;
-                                switch (modificado != null ? 1 : 0) {
-                                    case 1:
-                                        System.out.print("Nuevo nombre: ");
-                                        modificado.setNombre(scanner.nextLine());
-                                        System.out.print("Nuevo apellido: ");
-                                        modificado.setApellido(scanner.nextLine());
-                                        System.out.print("Nuevo DNI: ");
-                                        modificado.setDni(scanner.nextLine());
-                                        System.out.print("Nuevo teléfono: ");
-                                        modificado.setTelefono(scanner.nextLine());
-                                        switch (reposocio.actualizarSocio(modificado) ? 1 : 0) {
-                                            case 1:
-                                                System.out.println("Socio actualizado.");
-                                                break;
-                                            case 0:
-                                                System.out.println("Error al actualizar.");
-                                                break;
-                                        }
-                                        break;
-                                    case 0:
-                                        System.out.println("No encontrado.");
-                                        break;
-                                }
-                                break;
 
+                                System.out.print("Nuevo nombre: ");
+                                String nombre = scanner.nextLine();
+
+                                System.out.print("Nuevo apellido: ");
+                                String apellido = scanner.nextLine();
+
+                                System.out.print("Nuevo DNI: ");
+                                int dni = scanner.nextInt();
+
+                                System.out.print("Nuevo teléfono: ");
+                                int tel = scanner.nextInt();
+
+                                Socios socio = new Socios(id, nombre, apellido, dni, tel);
+
+                                SociosRepository.actualizarSocio(socio);
+
+                                break;
                             case 5:
-                                System.out.print("ID a eliminar: ");
-                                int eid = scanner.nextInt();
-                                scanner.nextLine();
-                                reposocio.eliminarSocio(eid);
 
-                                System.out.println("Socio eliminado.");
+                                System.out.print("Ingrese el ID del socio a eliminar: ");
+                                int idEliminar = scanner.nextInt();
+
+                                SociosRepository.eliminarSocio(idEliminar);
 
                                 break;
-
                             case 0:
                                 break;
                             default:
-                                System.out.println("Opcion inválida.");
+                                System.out.println("Opción inválida.");
                         }
 
                     } while (opcionSocio != 0);
@@ -386,94 +391,88 @@ public class Main {
                         System.out.println("\n--- PRSTAMOS Y DEVOLUCIONES ---");
                         System.out.println("1. Registrar préstamo");
                         System.out.println("2. Devolver libro");
-                        System.out.println("3. Listar prestamos activos");
-                        System.out.println("4. Listar prestamos por socio");
-                        System.out.println("5. Ver libros prestados actualmente");
+                        System.out.println("3. Listar prestamos por socio");
+                        System.out.println("4. Ver libros prestados actualmente");
                         System.out.println("0. Volver");
                         System.out.print("Seleccione la opcion: ");
                         opcionPrestamo = scanner.nextInt();
                         scanner.nextLine();
-
                         switch (opcionPrestamo) {
-
                             case 1:
-                                System.out.print("ISBN: ");
-                                String isbn = scanner.nextLine();
-                                System.out.print("ID socio: ");
-                                int id = scanner.nextInt();
+
+                                System.out.println("\n--- REGISTRAR PRÉSTAMO ---");
+
+                                System.out.print("Ingrese el ISBN del libro: ");
+                                int libroISBN = scanner.nextInt();
+
+                                System.out.print("Ingrese el ID del socio: ");
+                                int socioID = scanner.nextInt();
                                 scanner.nextLine();
-                                System.out.print("Fech prestamo (Año-Mes-Dia): ");
-                                Date fecha1 = Date.valueOf(scanner.nextLine());
-                                System.out.print("Fecha devolución (Año-Mes-Dia): ");
-                                Date fecha2 = Date.valueOf(scanner.nextLine());
-                                Prestamo prestamo = new prestamo(0, isbn, id, fecha1, fecha2, null, "prestado");
 
-                                boolean registrado = repoprestamo.registrarPrestamo(prestamo);
+                                System.out.print("Ingrese fecha de préstamo (YYYY-MM-DD): ");
+                                String fechaPrestamo = scanner.nextLine();
 
-                                if (registrado) {
-                                    System.out.println("Préstamo registrado correctamente.");
-                                } else {
-                                    System.out.println("No se pudo registrar el préstamo.");
-                                }
+                                System.out.print("Ingrese fecha de devolución prevista (YYYY-MM-DD): ");
+                                String fechaPrevista = scanner.nextLine();
+
+                                System.out.print("Ingrese fecha de devolución real (o NULL si no aplica): ");
+                                String fechaReal = scanner.nextLine();
+
+                                System.out.print("Estado del préstamo (PRESTADO o DEVUELTO): ");
+                                String estado = scanner.nextLine();
+
+                                Prestamos prestamo = new Prestamos(libroISBN, socioID, fechaPrestamo, fechaPrestamo,
+                                        fechaPrestamo, fechaPrestamo);
+                                prestamo.setLibro_isbn(libroISBN);
+                                prestamo.setSocio_id(socioID);
+                                prestamo.setFecha_prestamo(fechaPrestamo);
+                                prestamo.setFecha_devolucion_prevista(fechaPrevista);
+                                prestamo.setFecha_devolucion_real(fechaReal);
+                                prestamo.setEstado(estado);
+
+                                prestamoRepository.insertarPrestamo(prestamo, libroISBN, socioID);
 
                                 break;
-
                             case 2:
-                                System.out.print("id prestamo ");
-                                id = scanner.nextInt();
-                                scanner.nextLine();
-                                repoprestamo.devolverPrestamo(id);
 
-                                System.out.println("Libro devuelto.");
+                                System.out.println("\n--- DEVOLVER LIBRO ---");
+
+                                System.out.print("Ingrese el ID del préstamo a devolver: ");
+                                int prestamoId = scanner.nextInt();
+                                scanner.nextLine();
+
+                                System.out.print("Ingrese la fecha real de devolución (YYYY-MM-DD): ");
+                                String fechaDevolucionReal = scanner.nextLine();
+
+                                PrestamoRepository.devolverLibro(prestamoId, fechaDevolucionReal);
 
                                 break;
-
                             case 3:
-                                List<prestamo> actuales = repoprestamo.librosPrestadosActuales();
+                                System.out.println("\n LISTAR PRÉSTAMOS POR SOCIO ");
 
-                                for (prestamo act : actuales)
-                                    System.out.println(act);
+                                System.out.print("Ingrese el ID del socio: ");
+                                int socioId = scanner.nextInt();
+
+                                PrestamoRepository.listarPrestamosPorSocio(socioId);
+
+                                break;
+                                case 4:
+                                    System.out.println("Estado libros \n");
+
+                                      PrestamoRepository.listarPrestamosActivos();
 
                                 break;
 
-                            case 4:
-                                System.out.print("idd socio: ");
-                                int prestamoP = scanner.nextInt();
-                                scanner.nextLine();
-                                List<prestamo> listapPrestamos = repoprestamo.listarPrestamos();
-
-                                for (prestamo prestado : listapPrestamos) {
-                                    if (prestado.getSocio() == prestamoP)
-                                        System.out.println(prestado);
-                                }
-
-                                break;
-
-                            case 5:
-                                List<prestamo> listaPrestamos2 = repoprestamo.librosPrestadosActuales();
-
-                                for (prestamo s2 : listaPrestamos2)
-                                    System.out.println(s2);
-
-                                break;
-
-                            case 0:
-                                break;
-                            default:
-                                System.out.println("Opción inválida.");
                         }
 
                     } while (opcionPrestamo != 0);
                     break;
 
-                case 0:
-                    break;
-                default:
-                    System.out.println("Opción inválida.");
             }
 
         } while (opcionM != 0);
 
         scanner.close();
     }
+
 }
